@@ -3405,13 +3405,14 @@ function nsUpdate(j){
   nsPlaying(!!j.playing||Date.now()<NS.hold)}
 function nsStart(){
   if(!NS.on||!canNs||NS.started)return;
+  if(NS.starting)return;NS.starting=true;
   nsSay("Starting...");
   var r=nsAudio().play();
-  function ok(){NS.started=true;NS.hold=Date.now()+30000;nsHandlers(true);nsSay("On. Look for it in your notifications while a song plays.");nsRefresh()}
-  function blocked(){nsSay("Blocked by the browser. Tap anywhere on this page once.")}
+  function ok(){NS.starting=false;NS.started=true;NS.hold=Date.now()+30000;nsHandlers(true);nsSay("On. Look for it in your notifications while a song plays.");nsRefresh()}
+  function blocked(){NS.starting=false;nsSay("Waiting for a tap. Tap anywhere on this page once.")}
   if(r&&r.then)r.then(ok).catch(blocked);else ok()}
 function nsStop(){
-  NS.started=false;NS.key="";nsSay("");
+  NS.started=false;NS.starting=false;NS.key="";nsSay("");
   if(NS.aud)NS.aud.pause();
   if(canNs){nsHandlers(false);try{navigator.mediaSession.metadata=null;navigator.mediaSession.playbackState="none"}catch(e){}}}
 function nsDiag(){
@@ -3437,7 +3438,8 @@ else{
   $("#nsvsw").addEventListener("click",function(){NS.vol=!NS.vol;nsSave();paintNs();if(NS.started)nsHandlers(true)});
   $("#nstest").addEventListener("click",nsTest);
   setInterval(function(){var e=$("#nsdbg");if(e)e.textContent=NS.on?nsDiag():""},1000);
-  document.addEventListener("pointerdown",nsStart,{passive:true});
+  /* Chrome only lets audio start from a real tap (click, touchend, pointerup or a key), not pointerdown */
+  ["click","touchend","pointerup","keydown"].forEach(function(n){document.addEventListener(n,nsStart,{passive:true,capture:true})});
   /* poll() sleeps while the page is hidden; keep the notification's song and button right while the phone is locked */
   setInterval(function(){if(NS.on&&NS.started&&document.hidden&&pin)nsRefresh()},3000);
   nsStart()}

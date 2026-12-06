@@ -146,6 +146,9 @@ class TestWeb(Base):
         html = self.req("/", pin=None)[1].decode()
         for needle in ('id="nssw"', 'id="nsqsw"', 'id="nsvsw"', "navigator.mediaSession", "MediaMetadata", "nexttrack", "previoustrack"):
             self.assertIn(needle, html)
+        # Chrome only lets audio start from a real tap; pointerdown is not one, so the restart hook must use these
+        self.assertIn('["click","touchend","pointerup","keydown"].forEach(function(n){document.addEventListener(n,nsStart', html)
+        self.assertNotIn('addEventListener("pointerdown",nsStart', html)
 
     def test_page_script_is_valid_and_notification_block_works(self):
         import shutil
