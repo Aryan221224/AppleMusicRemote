@@ -269,6 +269,7 @@ class Startup(Base):
         self.assertFalse(self.panel.startup_enabled())
         self.panel.set_startup(False)  # removing twice is fine
 
+    @unittest.skipIf(sys.platform == "win32", "needs a machine without Windows")
     def test_creating_without_windows_is_a_clear_error(self):
         old = os.environ.get("APPDATA")
         os.environ["APPDATA"] = str(self.root / "roaming")

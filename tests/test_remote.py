@@ -390,6 +390,7 @@ class TestQueue(Base):
         self.assertEqual(self.j("/api/queue/play", {"qid": qids[1]})[0], 500)
         self.assertEqual(self.order(), ["2", "6", "1434899925"])
 
+    @unittest.skipIf(sys.platform == "win32", "simulates a machine without Windows; run on Linux/CI")
     def test_next_plays_queue_instead_of_skipping(self):
         self.fake_windows()
         u32 = FakeUser32(); had = hasattr(amr.ctypes, "windll"); old = getattr(amr.ctypes, "windll", None)
@@ -534,11 +535,13 @@ class TestKeys(Base):
         if self._had: amr.ctypes.windll = self._old
         else: del amr.ctypes.windll
 
+    @unittest.skipIf(sys.platform == "win32", "simulates a machine without Windows; run on Linux/CI")
     def test_next_sends_down_and_up(self):
         code, d = self.j("/api/next", {})
         self.assertEqual((code, d["via"]), (200, "media-key"))
         self.assertEqual(self.u32.events, [(0xB0, 0, 1, 0), (0xB0, 0, 3, 0)])
 
+    @unittest.skipIf(sys.platform == "win32", "simulates a machine without Windows; run on Linux/CI")
     def test_each_key_code(self):
         expect = {"prev": 0xB1, "playpause": 0xB3, "mute": 0xAD}
         for action, vk in expect.items():
@@ -547,6 +550,7 @@ class TestKeys(Base):
             self.assertEqual(self.u32.events[0][0], vk, action)
             self.assertEqual(len(self.u32.events), 2, action)
 
+    @unittest.skipIf(sys.platform == "win32", "simulates a machine without Windows; run on Linux/CI")
     def test_volume_presses_twice(self):
         self.assertEqual(self.j("/api/volup", {})[0], 200)
         self.assertEqual([e[0] for e in self.u32.events], [0xAF] * 4)
@@ -597,6 +601,7 @@ class TestKeys(Base):
         self.assertEqual([(c[0], c[1], c[2]) for c in calls], [(1234, 0x319, 10), (1234, 0x319, 8)])
         self.assertEqual(amr.APPCOMMAND["voldown"], 9)
 
+    @unittest.skipIf(sys.platform == "win32", "simulates a machine without Windows; run on Linux/CI")
     def test_prefers_apple_music_session_then_falls_back(self):
         f = FakeSmtc(result=True); amr.Handler.ctx["smtc"] = f
         code, d = self.j("/api/next", {})
@@ -1372,6 +1377,7 @@ class TestBrowserMode(BrowserBase):
         amr.Handler.ctx["bridge"] = amr.WebBridge("")
         self.assertEqual(self.ext("/api/ext/poll?wait=0", token="")[0], 403)
 
+    @unittest.skipIf(sys.platform == "win32", "simulates a machine without Windows; run on Linux/CI")
     def test_state_makes_it_connected_and_now_comes_from_the_browser(self):
         self.assertEqual(self.j("/api/now")[1], {"ok": True, "available": False})
         self.connect()
@@ -1440,6 +1446,7 @@ class TestBrowserMode(BrowserBase):
     def test_result_errors_are_accepted(self):
         self.assertEqual(self.ext("/api/ext/result", {"ok": False, "err": "x" * 500, "n": 1})[0], 200)
 
+    @unittest.skipIf(sys.platform == "win32", "simulates a machine without Windows; run on Linux/CI")
     def test_unknown_extension_path(self):
         self.assertEqual(self.ext("/api/ext/nope")[0], 404)
         self.assertEqual(self.ext("/api/ext/poll", {}, method="POST")[0], 404)
@@ -1554,6 +1561,7 @@ class TestBrowserModeSwitch(BrowserBase):
         self.assertEqual(len(self.calls), 1)
         self.assertEqual(self.bridge.poll(0), [])
 
+    @unittest.skipIf(sys.platform == "win32", "simulates a machine without Windows; run on Linux/CI")
     def test_transport_and_now_ignore_the_browser(self):
         self.connect()
         self.assertEqual(self.j("/api/next", {})[1]["via"], "media-key")

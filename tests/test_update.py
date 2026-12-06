@@ -123,15 +123,15 @@ class Install(Base):
         (self.root / "data").mkdir(exist_ok=True)
         (self.root / "data" / "config.json").write_text('{"pin": "mine"}')
         (self.root / "extension" / "config.json").write_text('{"token": "mine"}')
-        old = (self.root / "extension" / "manifest.json").read_text()
+        old = (self.root / "extension" / "manifest.json").read_text(encoding="utf-8")
         v, lines = self.run_install()
         self.assertEqual(v, "9.9.9")
-        self.assertEqual((self.root / "app" / "version.py").read_text(), 'VERSION = "9.9.9"\n')
-        self.assertEqual((self.root / "extension" / "background.js").read_text(), "//new")
-        self.assertEqual((self.root / "README.txt").read_text(), "new readme")
-        self.assertEqual(json.loads((self.root / "data" / "config.json").read_text())["pin"], "mine")
-        self.assertEqual(json.loads((self.root / "extension" / "config.json").read_text())["token"], "mine")
-        self.assertEqual((self.root / "extension" / "manifest.json").read_text(), old)     # not in the zip: left alone
+        self.assertEqual((self.root / "app" / "version.py").read_text(encoding="utf-8"), 'VERSION = "9.9.9"\n')
+        self.assertEqual((self.root / "extension" / "background.js").read_text(encoding="utf-8"), "//new")
+        self.assertEqual((self.root / "README.txt").read_text(encoding="utf-8"), "new readme")
+        self.assertEqual(json.loads((self.root / "data" / "config.json").read_text(encoding="utf-8"))["pin"], "mine")
+        self.assertEqual(json.loads((self.root / "extension" / "config.json").read_text(encoding="utf-8"))["token"], "mine")
+        self.assertEqual((self.root / "extension" / "manifest.json").read_text(encoding="utf-8"), old)     # not in the zip: left alone
         self.assertTrue((self.root / "data" / "update-backup" / "app" / "panel.py").exists())   # backup of what was replaced
         self.assertTrue(any("Installed" in l for l in lines))
 
@@ -140,7 +140,7 @@ class Install(Base):
         extra = {"LICENSE": "MIT", "Apple Music Remote.exe": b"MZnew", "launcher/main.go": "ignored", "tests/t.py": "ignored"}
         self.publish("9.9.9", make_zip(extra=extra, wrap="AppleMusicRemote"))
         self.assertEqual(self.run_install()[0], "9.9.9")
-        self.assertEqual((self.root / "LICENSE").read_text(), "MIT")
+        self.assertEqual((self.root / "LICENSE").read_text(encoding="utf-8"), "MIT")
         self.assertEqual((self.root / "Apple Music Remote.exe").read_bytes(), b"MZnew")
         self.assertFalse((self.root / "launcher").exists())
         self.assertFalse((self.root / "tests").exists())
@@ -151,11 +151,11 @@ class Install(Base):
 
     def refused(self, zipdata, text, sha=True, tag=None):
         self.publish("9.9.9", zipdata, sha=sha, tag=tag)
-        before = (self.root / "app" / "panel.py").read_text()
+        before = (self.root / "app" / "panel.py").read_text(encoding="utf-8")
         with self.assertRaises(self.up.UpdateError) as c:
             self.run_install()
         self.assertIn(text, str(c.exception))
-        self.assertEqual((self.root / "app" / "panel.py").read_text(), before)     # nothing changed
+        self.assertEqual((self.root / "app" / "panel.py").read_text(encoding="utf-8"), before)     # nothing changed
 
     def test_refuses_a_download_that_does_not_match_its_checksum(self):
         self.publish("9.9.9")
@@ -187,10 +187,10 @@ class Install(Base):
             real(path, blob)
         self.up.write_file = flaky
         self.addCleanup(lambda: setattr(self.up, "write_file", real))
-        before = {p.name: p.read_text() for p in (self.root / "app").glob("*.py")}
+        before = {p.name: p.read_text(encoding="utf-8") for p in (self.root / "app").glob("*.py")}
         with self.assertRaises(self.up.UpdateError):
             self.run_install()
-        after = {p.name: p.read_text() for p in (self.root / "app").glob("*.py")}
+        after = {p.name: p.read_text(encoding="utf-8") for p in (self.root / "app").glob("*.py")}
         self.assertEqual(before, after)
 
     def test_a_running_exe_is_renamed_out_of_the_way(self):
@@ -221,7 +221,7 @@ class Install(Base):
             time.sleep(0.05)
         self.assertEqual(job.code, 0, job.lines)
         self.assertEqual(self.restarted, [1])
-        self.assertEqual((self.root / "app" / "version.py").read_text(), 'VERSION = "9.9.9"\n')
+        self.assertEqual((self.root / "app" / "version.py").read_text(encoding="utf-8"), 'VERSION = "9.9.9"\n')
 
     def test_panel_says_nothing_changed_when_the_update_is_refused(self):
         self.publish("9.9.9", make_zip(extra={"app/panel.py": "def (:\n"}))
