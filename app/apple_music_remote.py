@@ -2706,8 +2706,8 @@ body.dv .pane.on{display:none}
     <div id="st"><div id="sb"><i></i><span>Browser: checking</span></div><div id="sp"><i></i><span>PC app: checking</span></div></div>
   </div>
   <div class="card setrow" id="fsrow"><div><div class="v">Full screen</div><div class="l">Hides the browser's address bar and toolbar. Tap anywhere once to enter it.</div></div><button type="button" class="sw on" id="fssw" role="switch" aria-checked="true" aria-label="Full screen"><i></i></button></div>
-  <div class="card setrow" id="nsrow"><div><div class="v">Notification controls</div><div class="l">Shows the song, artwork and previous, play and next in your phone's notification shade and lock screen. Keep this page open in the background.</div></div><button type="button" class="sw" id="nssw" role="switch" aria-checked="false" aria-label="Notification controls"><i></i></button></div>
-  <div class="card setrow" id="nsqrow"><div><div class="v">Don't interrupt other phone audio</div><div class="l">Keeps the notification alive without taking over the phone's sound, so YouTube, calls and other apps carry on. If the notification does not appear, turn this off (Android then pauses other audio while the PC is playing).</div></div><button type="button" class="sw on" id="nsqsw" role="switch" aria-checked="true" aria-label="Don't interrupt other phone audio"><i></i></button></div>
+  <div class="card setrow" id="nsrow"><div><div class="v">Notification controls</div><div class="l">Shows the song, artwork and previous, play and next in your phone's notification shade and lock screen. Keep this page open in the background.</div><div class="l" id="nsst" style="color:var(--acc)"></div></div><button type="button" class="sw" id="nssw" role="switch" aria-checked="false" aria-label="Notification controls"><i></i></button></div>
+  <div class="card setrow" id="nsqrow"><div><div class="v">Don't interrupt other phone audio</div><div class="l">Experimental. Android usually only shows the notification when the page really plays sound, so this is off. With it off, other phone audio is paused only while your PC is playing. Turn it on to keep the page silent and muted; the notification may not appear.</div></div><button type="button" class="sw" id="nsqsw" role="switch" aria-checked="false" aria-label="Don't interrupt other phone audio"><i></i></button></div>
   <div class="card setrow" id="nsvrow"><div><div class="v">Volume on the seek buttons</div><div class="l">Uses the rewind and fast-forward buttons in the notification to turn the PC volume down and up.</div></div><button type="button" class="sw" id="nsvsw" role="switch" aria-checked="false" aria-label="Volume on the seek buttons"><i></i></button></div>
   <div class="cap">Choose where songs play. Browser plays in Brave in the background; PC app uses the Apple Music app for lossless sound.</div>
   <div class="card" id="chkcard"><div class="v">Setup check</div><div class="l">What this phone needs, with a fix for anything missing.</div><div id="chklist"></div><button type="button" id="chkbtn">Check again</button></div>
@@ -3360,10 +3360,10 @@ setInterval(poll,3000);document.addEventListener("visibilitychange",poll);
 /* ---- notification and lock screen controls (Media Session).
    Chrome only shows a media notification for a page that is really playing media, so while this is on the page plays
    a silent loop. It is playing while the PC plays and paused while the PC is paused, so the notification shows the right button. */
-var NS={on:false,vol:false,quiet:true,aud:null,started:false,key:""};
-try{NS.on=localStorage.getItem("amr_ns")==="1";NS.vol=localStorage.getItem("amr_nsv")==="1";NS.quiet=localStorage.getItem("amr_nsq")!=="0"}catch(e){}
+var NS={on:false,vol:false,quiet:false,aud:null,started:false,key:"",st:""};
+try{NS.on=localStorage.getItem("amr_ns")==="1";NS.vol=localStorage.getItem("amr_nsv")==="1";NS.quiet=localStorage.getItem("amr_nsq2")==="1"}catch(e){}
 var canNs=("mediaSession" in navigator)&&typeof MediaMetadata==="function"&&typeof Audio==="function"&&typeof Blob==="function";
-function nsSave(){try{localStorage.setItem("amr_ns",NS.on?"1":"0");localStorage.setItem("amr_nsv",NS.vol?"1":"0");localStorage.setItem("amr_nsq",NS.quiet?"1":"0")}catch(e){}}
+function nsSave(){try{localStorage.setItem("amr_ns",NS.on?"1":"0");localStorage.setItem("amr_nsv",NS.vol?"1":"0");localStorage.setItem("amr_nsq2",NS.quiet?"1":"0")}catch(e){}}
 function nsWav(){
   var n=80000,b=new Uint8Array(44+n),v=new DataView(b.buffer);
   function s(o,t){for(var i=0;i<t.length;i++)b[o+i]=t.charCodeAt(i)}
@@ -3372,6 +3372,7 @@ function nsWav(){
   for(var i=0;i<n;i++)b[44+i]=128;
   return URL.createObjectURL(new Blob([b],{type:"audio/wav"}))}
 function nsAudio(){if(!NS.aud){var a=new Audio();a.src=nsWav();a.loop=true;a.preload="auto";NS.aud=a}NS.aud.muted=NS.quiet;return NS.aud}
+function nsSay(t){NS.st=t;var e=$("#nsst");if(e)e.textContent=t}
 function nsRefresh(){if(pin)api("/api/now").then(paintNow).catch(function(){})}
 function ncmd(a){api("/api/"+a,{}).then(function(){setTimeout(nsRefresh,700)}).catch(function(){})}
 function nsPlaying(p){
@@ -3403,11 +3404,13 @@ function nsUpdate(j){
   nsPlaying(!!j.playing)}
 function nsStart(){
   if(!NS.on||!canNs||NS.started)return;
+  nsSay("Starting...");
   var r=nsAudio().play();
-  function ok(){NS.started=true;nsHandlers(true);nsRefresh()}
-  if(r&&r.then)r.then(ok).catch(function(){});else ok()}
+  function ok(){NS.started=true;nsHandlers(true);nsSay("On. Look for it in your notifications while a song plays.");nsRefresh()}
+  function blocked(){nsSay("Blocked by the browser. Tap anywhere on this page once.")}
+  if(r&&r.then)r.then(ok).catch(blocked);else ok()}
 function nsStop(){
-  NS.started=false;NS.key="";
+  NS.started=false;NS.key="";nsSay("");
   if(NS.aud)NS.aud.pause();
   if(canNs){nsHandlers(false);try{navigator.mediaSession.metadata=null;navigator.mediaSession.playbackState="none"}catch(e){}}}
 function paintNs(){

@@ -13,6 +13,7 @@ const audio = { loop: false, paused: true, muted: false,
   pause() { this.paused = true; log.push("audio.pause"); } };
 const api = (path) => { log.push("api " + path); return Promise.resolve({}); };
 const ctx = {
+  $: () => ({ textContent: "", classList: { toggle() {} }, setAttribute() {}, style: {} }),
   navigator: { mediaSession: { metadata: null, playbackState: "none", setActionHandler(n, f) { handlers[n] = f; } } },
   MediaMetadata: function (o) { Object.assign(this, o); },
   Audio: function () { return audio; }, Blob: function (parts, o) { this.parts = parts; this.type = o.type; },
@@ -45,7 +46,7 @@ const m = fn(...Object.values(ctx));
 
   m.NS.on = true;
   m.nsStart();
-  assert.strictEqual(audio.muted, true, "quiet by default: must not take over other phone audio");
+  assert.strictEqual(audio.muted, false, "default plays for real so Chrome shows the notification");
   await new Promise((r) => setTimeout(r, 5));
   assert.ok(m.NS.started);
   for (const n of ["play", "pause", "previoustrack", "nexttrack"]) assert.strictEqual(typeof handlers[n], "function", n);
@@ -73,9 +74,9 @@ const m = fn(...Object.values(ctx));
   assert.deepStrictEqual(log.filter((l) => l.startsWith("api")), ["api /api/voldown", "api /api/volup"]);
   m.NS.vol = false; m.nsHandlers(true);
   assert.strictEqual(handlers.seekbackward, null); assert.strictEqual(handlers.seekforward, null);
-  // with quiet off the audio is not muted
-  m.NS.quiet = false; m.nsStop(); m.nsStart();
-  assert.strictEqual(audio.muted, false);
+  // quiet mode mutes the keep-alive
+  m.NS.quiet = true; m.nsStop(); m.nsStart();
+  assert.strictEqual(audio.muted, true);
   // turning it off clears everything
   m.nsStop();
   assert.strictEqual(handlers.play, null); assert.strictEqual(ctx.navigator.mediaSession.metadata, null);

@@ -60,7 +60,7 @@ Tablet and landscape layout:
 * Windows 10 / 11 only, and you need your own Apple Music subscription. Phone and PC must be on the same network (guest Wi-Fi that isolates devices will not work).
 * The release exe is not code-signed, so Windows SmartScreen or your antivirus may warn on first run. Choose **More info > Run anyway** only if you downloaded it from this repository's Releases page, and compare the zip with the `.sha256` file if you want to be sure.
 * Browser mode streams at 256 kbps; PC app mode (Microsoft Store Apple Music app) is lossless and controls that app through Windows media keys and UI automation.
-* Notification controls need Chrome on the phone to keep the page open in the background. Android ties a web page's media notification to the phone's audio focus, so the page keeps a silent, muted loop going; if the notification does not appear, turn off "Don't interrupt other phone audio" in the PC tab (Android then pauses other phone audio while your PC is playing).
+* Notification controls need Chrome on the phone to keep the page open in the background. Android only shows a web page's media notification while the page really plays sound, so the page keeps a silent loop going while your PC is playing; Android pauses other phone audio during that time. "Don't interrupt other phone audio" mutes the loop instead, but then the notification may not appear.
 * It is an independent hobby project, tested on a small number of setups. If something breaks, please [open an issue](../../issues/new/choose).
 
 ## Install (Windows 10 / 11)
