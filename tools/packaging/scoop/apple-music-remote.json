@@ -1,0 +1,22 @@
+{
+    "version": "1.3.0",
+    "description": "Control Apple Music on your Windows PC from your phone or tablet over Wi-Fi.",
+    "homepage": "https://github.com/Aryan221224/AppleMusicRemote",
+    "license": "MIT",
+    "url": "https://github.com/Aryan221224/AppleMusicRemote/releases/download/v1.3.0/AppleMusicRemote-v1.3.0.zip",
+    "hash": "0707727b450479559adae71269866796c7c44cd9c19e0e45773ca0c827259bfb",
+    "extract_dir": "AppleMusicRemote",
+    "persist": [
+        "data"
+    ],
+    "shortcuts": [
+        [
+            "Apple Music Remote.exe",
+            "Apple Music Remote"
+        ]
+    ],
+    "checkver": "github",
+    "autoupdate": {
+        "url": "https://github.com/Aryan221224/AppleMusicRemote/releases/download/v$version/AppleMusicRemote-v$version.zip"
+    }
+}

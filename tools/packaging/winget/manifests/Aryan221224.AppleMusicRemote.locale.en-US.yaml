@@ -1,0 +1,17 @@
+PackageIdentifier: Aryan221224.AppleMusicRemote
+PackageVersion: 1.3.0
+PackageLocale: en-US
+Publisher: Aryan221224
+PublisherUrl: https://github.com/Aryan221224
+PackageName: Apple Music Remote
+PackageUrl: https://github.com/Aryan221224/AppleMusicRemote
+License: MIT
+LicenseUrl: https://github.com/Aryan221224/AppleMusicRemote/blob/main/LICENSE
+ShortDescription: Control Apple Music on your Windows PC from your phone or tablet over Wi-Fi.
+Tags:
+  - apple-music
+  - remote-control
+  - music
+  - windows
+ManifestType: defaultLocale
+ManifestVersion: 1.6.0

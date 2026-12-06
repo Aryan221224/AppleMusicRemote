@@ -1,0 +1,13 @@
+PackageIdentifier: Aryan221224.AppleMusicRemote
+PackageVersion: 1.3.0
+InstallerType: zip
+NestedInstallerType: portable
+NestedInstallerFiles:
+  - RelativeFilePath: AppleMusicRemote\Apple Music Remote.exe
+    PortableCommandAlias: apple-music-remote
+Installers:
+  - Architecture: x64
+    InstallerUrl: https://github.com/Aryan221224/AppleMusicRemote/releases/download/v1.3.0/AppleMusicRemote-v1.3.0.zip
+    InstallerSha256: 0707727B450479559ADAE71269866796C7C44CD9C19E0E45773CA0C827259BFB
+ManifestType: installer
+ManifestVersion: 1.6.0

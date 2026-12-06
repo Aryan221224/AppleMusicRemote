@@ -1,11 +1,37 @@
 # Apple Music Remote
 
+[![Release](https://img.shields.io/github/v/release/Aryan221224/AppleMusicRemote)](https://github.com/Aryan221224/AppleMusicRemote/releases/latest)
+[![License: MIT](https://img.shields.io/github/license/Aryan221224/AppleMusicRemote)](LICENSE)
+[![Downloads](https://img.shields.io/github/downloads/Aryan221224/AppleMusicRemote/total)](https://github.com/Aryan221224/AppleMusicRemote/releases)
+![Platform: Windows 10/11](https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-blue)
+
 Control Apple Music on your **Windows PC** from your **phone or tablet**, over your home Wi-Fi, without anything
 coming to the front while you game. Search, albums, artists, playlists, a queue, now playing with artwork and PC volume.
 The phone page is a normal web page, built and tested for Chrome on Android phones and tablets, and can be added to the
 home screen as an app.
 
 > Not affiliated with or endorsed by Apple. "Apple Music" is a trademark of Apple Inc. You need your own Apple Music subscription.
+
+<!-- Demo GIF goes here: a 20-30 second recording of tapping Next on the phone while the PC changes track.
+     Add it as docs/demo.gif and uncomment the next line.
+![Apple Music Remote demo](docs/demo.gif)
+-->
+
+## What you get
+
+* **Search and browse** songs, albums, artists and playlists from your phone, tablet or any Chrome on the same Wi-Fi.
+* **Now playing** with artwork, queue, play/pause, next/previous and **PC volume**.
+* **Quiet by design**: playback can run hidden in the background so a full-screen game keeps focus.
+* **Add to Home screen** and it behaves like an app. Phone and tablet layouts are built in.
+* **One-click setup**: a control panel with a Setup check that fixes what is missing (browser, packages, firewall rule, helper extension).
+* **PIN protected** and local-network only. It updates itself from this repository's releases, with a SHA-256 check and a backup.
+
+## Good to know
+
+* Windows 10 / 11 only, and you need your own Apple Music subscription. Phone and PC must be on the same network (guest Wi-Fi that isolates devices will not work).
+* The release exe is not code-signed, so Windows SmartScreen or your antivirus may warn on first run. Choose **More info > Run anyway** only if you downloaded it from this repository's Releases page, and compare the zip with the `.sha256` file if you want to be sure.
+* Browser mode streams at 256 kbps; PC app mode (Microsoft Store Apple Music app) is lossless and controls that app through Windows media keys and UI automation.
+* It is an independent hobby project, tested on a small number of setups. If something breaks, please [open an issue](../../issues/new/choose).
 
 ## Install (Windows 10 / 11)
 
@@ -53,7 +79,21 @@ the zip and its `.sha256` file. Installed copies pick it up on their next check.
 
 To have GitHub do that for you, copy `tools/github-workflows/ci.yml` (runs the tests on every push) and
 `tools/github-workflows/release.yml` (builds the exe and the zip and publishes the release whenever you push a tag such as `v1.3.1`)
-into `.github/workflows/`.
+into `.github/workflows/`, and the issue forms and pull request template from `tools/github-templates/` into `.github/` (see the README in that folder).
+
+## Troubleshooting
+
+* **The phone cannot open the page.** Check both devices are on the same Wi-Fi, run the panel's **Setup check** and fix the firewall item, and make sure the control panel is open on the PC. Public or guest Wi-Fi often blocks device-to-device traffic.
+* **Songs do not start.** In browser mode, run the Setup check so the helper extension gets loaded, and make sure you are signed in to Apple Music in that Brave profile.
+* **Windows warns about the exe.** See *Good to know* above.
+* **Still stuck?** [Open an issue](../../issues/new/choose) with the Setup check results and your Windows version.
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md); the tests run with `python -m unittest discover tests`.
+Security problems: see [SECURITY.md](SECURITY.md).
+
+If it saves you a trip to your PC, a star on the repository helps other people find it.
 
 ## Licence
 
