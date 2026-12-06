@@ -45,6 +45,11 @@ Tablet and landscape layout:
   <img src="docs/screenshots/now-playing-landscape.jpg" alt="Landscape now playing screen with artwork on the left and controls on the right" width="700">
 </p>
 
+The control panel on the PC (setup check, phone address and Apple Music controls):
+
+<p align="center">
+<img src="docs/screenshots/control-panel.png" alt="The control panel on the PC with setup check, phone address and Apple Music controls" width="700">
+</p>
 ## What you get
 
 * **Search and browse** songs, albums, artists and playlists from your phone, tablet or any Chrome on the same Wi-Fi.
