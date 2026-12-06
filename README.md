@@ -27,6 +27,24 @@ home screen as an app.
   <img src="docs/how-it-works.png" alt="Diagram: your phone talks over home Wi-Fi to Apple Music Remote on your Windows PC, which controls Apple Music" width="900">
 </p>
 
+## Screenshots
+
+Phone layout, from Chrome on Android:
+
+<p align="center">
+  <img src="docs/screenshots/home.jpg" alt="Home screen with recently played and recommendations, and the mini player at the bottom" width="250">
+  &nbsp;
+  <img src="docs/screenshots/now-playing.jpg" alt="Now playing screen with artwork, play/pause, next/previous, PC volume, shuffle, repeat and Up Next" width="250">
+  &nbsp;
+  <img src="docs/screenshots/album.jpg" alt="Album page with Play, Shuffle, Add to Library and the track list" width="250">
+</p>
+
+Tablet and landscape layout:
+
+<p align="center">
+  <img src="docs/screenshots/now-playing-landscape.jpg" alt="Landscape now playing screen with artwork on the left and controls on the right" width="700">
+</p>
+
 ## What you get
 
 * **Search and browse** songs, albums, artists and playlists from your phone, tablet or any Chrome on the same Wi-Fi.
