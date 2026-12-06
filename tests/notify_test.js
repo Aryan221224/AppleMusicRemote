@@ -59,6 +59,10 @@ const m = fn(...Object.values(ctx));
   assert.strictEqual(md.artwork.length, 3);
   assert.strictEqual(ctx.navigator.mediaSession.playbackState, "playing"); assert.strictEqual(audio.paused, false);
 
+  // just after starting, a paused PC does not pause the audio yet, so the notification has time to appear
+  m.nsUpdate({ title: "Sunflower", artist: "Post Malone", album: "Spider-Verse", art: "https://x/100x100bb.jpg", playing: false });
+  assert.strictEqual(audio.paused, false, "held open right after start");
+  m.NS.hold = 0;
   // the PC pausing pauses the audio, so the notification shows Play
   m.nsUpdate({ title: "Sunflower", artist: "Post Malone", album: "Spider-Verse", art: "https://x/100x100bb.jpg", playing: false });
   assert.strictEqual(audio.paused, true); assert.strictEqual(ctx.navigator.mediaSession.playbackState, "paused");

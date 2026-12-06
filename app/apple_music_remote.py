@@ -2368,7 +2368,7 @@ h1{font-size:32px;font-weight:700;letter-spacing:-.4px;margin:0;padding:calc(18p
 .chk i{width:10px;height:10px;border-radius:50%;margin-top:6px;flex:none;background:#636366}
 .chk.ok i{background:#30d158}.chk.warn i{background:#ffd60a}.chk.info i{background:#0a84ff}
 .chk b{display:block;font-size:15px}.chk span{font-size:13px;color:var(--mut)}
-#chkbtn{margin-top:8px;padding:8px 14px;border-radius:10px;background:var(--card2,#2c2c2e);font-weight:600}
+#chkbtn,#nstest{margin-top:8px;padding:8px 14px;border-radius:10px;background:var(--card2,#2c2c2e);font-weight:600}
 .chips{display:flex;gap:8px;margin-top:10px}
 .chip{flex:1;height:38px;border-radius:10px;background:var(--card2);color:var(--mut);font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px}
 .chip.on{background:#fa2d4826;color:var(--acc)}
@@ -2706,7 +2706,7 @@ body.dv .pane.on{display:none}
     <div id="st"><div id="sb"><i></i><span>Browser: checking</span></div><div id="sp"><i></i><span>PC app: checking</span></div></div>
   </div>
   <div class="card setrow" id="fsrow"><div><div class="v">Full screen</div><div class="l">Hides the browser's address bar and toolbar. Tap anywhere once to enter it.</div></div><button type="button" class="sw on" id="fssw" role="switch" aria-checked="true" aria-label="Full screen"><i></i></button></div>
-  <div class="card setrow" id="nsrow"><div><div class="v">Notification controls</div><div class="l">Shows the song, artwork and previous, play and next in your phone's notification shade and lock screen. Keep this page open in the background.</div><div class="l" id="nsst" style="color:var(--acc)"></div></div><button type="button" class="sw" id="nssw" role="switch" aria-checked="false" aria-label="Notification controls"><i></i></button></div>
+  <div class="card setrow" id="nsrow"><div><div class="v">Notification controls</div><div class="l">Shows the song, artwork and previous, play and next in your phone's notification shade and lock screen. Keep this page open in the background.</div><div class="l" id="nsst" style="color:var(--acc)"></div><div class="l" id="nsdbg" style="font-size:11px;word-break:break-word"></div><button type="button" id="nstest">Send a test notification</button></div><button type="button" class="sw" id="nssw" role="switch" aria-checked="false" aria-label="Notification controls"><i></i></button></div>
   <div class="card setrow" id="nsqrow"><div><div class="v">Don't interrupt other phone audio</div><div class="l">Experimental. Android usually only shows the notification when the page really plays sound, so this is off. With it off, other phone audio is paused only while your PC is playing. Turn it on to keep the page silent and muted; the notification may not appear.</div></div><button type="button" class="sw" id="nsqsw" role="switch" aria-checked="false" aria-label="Don't interrupt other phone audio"><i></i></button></div>
   <div class="card setrow" id="nsvrow"><div><div class="v">Volume on the seek buttons</div><div class="l">Uses the rewind and fast-forward buttons in the notification to turn the PC volume down and up.</div></div><button type="button" class="sw" id="nsvsw" role="switch" aria-checked="false" aria-label="Volume on the seek buttons"><i></i></button></div>
   <div class="cap">Choose where songs play. Browser plays in Brave in the background; PC app uses the Apple Music app for lossless sound.</div>
@@ -3360,7 +3360,7 @@ setInterval(poll,3000);document.addEventListener("visibilitychange",poll);
 /* ---- notification and lock screen controls (Media Session).
    Chrome only shows a media notification for a page that is really playing media, so while this is on the page plays
    a silent loop. It is playing while the PC plays and paused while the PC is paused, so the notification shows the right button. */
-var NS={on:false,vol:false,quiet:false,aud:null,started:false,key:"",st:""};
+var NS={on:false,vol:false,quiet:false,aud:null,started:false,key:"",st:"",hold:0};
 try{NS.on=localStorage.getItem("amr_ns")==="1";NS.vol=localStorage.getItem("amr_nsv")==="1";NS.quiet=localStorage.getItem("amr_nsq2")==="1"}catch(e){}
 var canNs=("mediaSession" in navigator)&&typeof MediaMetadata==="function"&&typeof Audio==="function"&&typeof Blob==="function";
 function nsSave(){try{localStorage.setItem("amr_ns",NS.on?"1":"0");localStorage.setItem("amr_nsv",NS.vol?"1":"0");localStorage.setItem("amr_nsq2",NS.quiet?"1":"0")}catch(e){}}
@@ -3397,34 +3397,46 @@ function nsArt(u){
 function nsUpdate(j){
   if(!NS.on||!canNs||!NS.started)return;
   var ms=navigator.mediaSession;
+  if(Date.now()<NS.hold&&(!j||!j.title))return;
   if(!j||!j.title){NS.key="";try{ms.metadata=null}catch(e){}nsPlaying(false);return}
   var key=[j.title,j.artist||"",j.album||"",j.art||""].join("|");
   if(key!==NS.key){NS.key=key;
     try{ms.metadata=new MediaMetadata({title:j.title,artist:j.artist||"",album:j.album||"",artwork:nsArt(j.art||"")})}catch(e){}}
-  nsPlaying(!!j.playing)}
+  nsPlaying(!!j.playing||Date.now()<NS.hold)}
 function nsStart(){
   if(!NS.on||!canNs||NS.started)return;
   nsSay("Starting...");
   var r=nsAudio().play();
-  function ok(){NS.started=true;nsHandlers(true);nsSay("On. Look for it in your notifications while a song plays.");nsRefresh()}
+  function ok(){NS.started=true;NS.hold=Date.now()+30000;nsHandlers(true);nsSay("On. Look for it in your notifications while a song plays.");nsRefresh()}
   function blocked(){nsSay("Blocked by the browser. Tap anywhere on this page once.")}
   if(r&&r.then)r.then(ok).catch(blocked);else ok()}
 function nsStop(){
   NS.started=false;NS.key="";nsSay("");
   if(NS.aud)NS.aud.pause();
   if(canNs){nsHandlers(false);try{navigator.mediaSession.metadata=null;navigator.mediaSession.playbackState="none"}catch(e){}}}
+function nsDiag(){
+  var a=NS.aud,ms=navigator.mediaSession;
+  return "secure page: "+(window.isSecureContext?"yes":"no")+" | audio: "+(a?(a.paused?"paused":"playing")+" "+a.currentTime.toFixed(0)+"s"+(a.muted?", muted":""):"not started")+" | session: "+(ms?ms.playbackState:"-")+" | title: "+((ms&&ms.metadata&&ms.metadata.title)||"-")}
+function nsTest(){
+  if(!NS.on){toast("Turn on Notification controls first");return}
+  NS.hold=Date.now()+30000;NS.key="";
+  nsStart();
+  try{navigator.mediaSession.metadata=new MediaMetadata({title:"Test notification",artist:"Apple Music Remote",album:"If you can see this, it works",artwork:[{src:"/icon-512.png",sizes:"512x512",type:"image/png"}]})}catch(e){}
+  nsPlaying(true);toast("Pull down your notifications now")}
 function paintNs(){
   var a=$("#nssw"),b=$("#nsvsw"),q=$("#nsqsw");
   q.classList.toggle("on",NS.quiet);q.setAttribute("aria-checked",NS.quiet?"true":"false");$("#nsqrow").style.display=NS.on?"":"none";
   a.classList.toggle("on",NS.on);a.setAttribute("aria-checked",NS.on?"true":"false");
   b.classList.toggle("on",NS.vol);b.setAttribute("aria-checked",NS.vol?"true":"false");
   $("#nsvrow").style.display=NS.on?"":"none"}
-if(!canNs){$("#nsrow").style.display="none";$("#nsqrow").style.display="none";$("#nsvrow").style.display="none"}
+if(!canNs){$("#nsrow").style.display="none";$("#nsdbg").textContent="";$("#nsqrow").style.display="none";$("#nsvrow").style.display="none"}
 else{
   paintNs();
   $("#nssw").addEventListener("click",function(){NS.on=!NS.on;nsSave();paintNs();if(NS.on){toast("Notification controls on");nsStart()}else nsStop()});
   $("#nsqsw").addEventListener("click",function(){NS.quiet=!NS.quiet;nsSave();paintNs();if(NS.aud){var was=!NS.aud.paused;NS.aud.pause();NS.aud.muted=NS.quiet;if(was)nsPlaying(true)}});
   $("#nsvsw").addEventListener("click",function(){NS.vol=!NS.vol;nsSave();paintNs();if(NS.started)nsHandlers(true)});
+  $("#nstest").addEventListener("click",nsTest);
+  setInterval(function(){var e=$("#nsdbg");if(e)e.textContent=NS.on?nsDiag():""},1000);
   document.addEventListener("pointerdown",nsStart,{passive:true});
   /* poll() sleeps while the page is hidden; keep the notification's song and button right while the phone is locked */
   setInterval(function(){if(NS.on&&NS.started&&document.hidden&&pin)nsRefresh()},3000);
