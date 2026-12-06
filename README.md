@@ -5,6 +5,10 @@
 [![Downloads](https://img.shields.io/github/downloads/Aryan221224/AppleMusicRemote/total)](https://github.com/Aryan221224/AppleMusicRemote/releases)
 ![Platform: Windows 10/11](https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-blue)
 
+<p align="center">
+  <img src="docs/social-preview.png" alt="Apple Music Remote: control Apple Music on your Windows PC from your phone or tablet" width="720">
+</p>
+
 Control Apple Music on your **Windows PC** from your **phone or tablet**, over your home Wi-Fi, without anything
 coming to the front while you game. Search, albums, artists, playlists, a queue, now playing with artwork and PC volume.
 The phone page is a normal web page, built and tested for Chrome on Android phones and tablets, and can be added to the
@@ -16,6 +20,12 @@ home screen as an app.
      Add it as docs/demo.gif and uncomment the next line.
 ![Apple Music Remote demo](docs/demo.gif)
 -->
+
+## How it works
+
+<p align="center">
+  <img src="docs/how-it-works.png" alt="Diagram: your phone talks over home Wi-Fi to Apple Music Remote on your Windows PC, which controls Apple Music" width="900">
+</p>
 
 ## What you get
 
