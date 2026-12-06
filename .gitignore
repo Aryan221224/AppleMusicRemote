@@ -1,0 +1,12 @@
+# your own settings, PIN, playlists, history, logs, and the update backup
+data/
+extension/config.json
+dist/
+__pycache__/
+*.pyc
+*.new
+*.old
+# built launcher (it is attached to releases instead)
+*.exe
+launcher/*.syso
+_to_delete/

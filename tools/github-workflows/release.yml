@@ -1,0 +1,37 @@
+name: Release
+# Push a tag such as v1.3.1 (after raising VERSION in app/version.py) and this builds the launcher .exe and the update zip,
+# then publishes them as a GitHub release. Installed copies of Apple Music Remote update from that release.
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: The tag must match app/version.py
+        run: |
+          v=$(python -c "import re;print(re.search(r'VERSION\s*=\s*\"([^\"]+)\"',open('app/version.py').read()).group(1))")
+          test "v$v" = "$GITHUB_REF_NAME" || { echo "Tag $GITHUB_REF_NAME does not match VERSION $v"; exit 1; }
+      - run: python -m unittest discover -s tests -p "test_*.py"
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+      - name: Build the launcher (Windows .exe with the icon)
+        run: |
+          go install github.com/tc-hib/go-winres@latest
+          cd launcher
+          "$(go env GOPATH)/bin/go-winres" make --in winres/winres.json --out rsrc
+          mkdir -p ../build
+          GOOS=windows GOARCH=amd64 go build -ldflags "-H=windowsgui -s -w" -o "../build/Apple Music Remote.exe" .
+      - name: Build the release zip
+        run: python tools/make_release.py --exe "build/Apple Music Remote.exe"
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/*.zip dist/*.sha256 --title "Apple Music Remote ${GITHUB_REF_NAME}" --generate-notes
