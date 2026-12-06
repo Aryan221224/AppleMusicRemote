@@ -2,6 +2,7 @@ import asyncio
 import importlib.util
 import json
 import os
+import subprocess
 import sys
 import time
 import threading
@@ -141,6 +142,26 @@ class Base(unittest.TestCase):
 
 
 class TestWeb(Base):
+    def test_page_has_notification_controls(self):
+        html = self.req("/", pin=None)[1].decode()
+        for needle in ('id="nssw"', 'id="nsqsw"', 'id="nsvsw"', "navigator.mediaSession", "MediaMetadata", "nexttrack", "previoustrack"):
+            self.assertIn(needle, html)
+
+    def test_page_script_is_valid_and_notification_block_works(self):
+        import shutil
+        import tempfile
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("node is not installed")
+        html = self.req("/", pin=None)[1].decode()
+        js = html.split("<script>")[1].split("</script>")[0]
+        p = Path(tempfile.mkdtemp()) / "page.js"
+        p.write_text(js, encoding="utf-8")
+        r = subprocess.run([node, "--check", str(p)], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        r = subprocess.run([node, str(Path(__file__).with_name("notify_test.js")), str(p)], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
     def test_page_served_without_pin(self):
         code, body, hdr = self.req("/", pin=None)
         self.assertEqual(code, 200)
@@ -627,6 +648,12 @@ class TestKeys(Base):
         self.assertEqual(self.j("/api/now")[1], {"ok": True, "available": True, "active": False})
         amr.Handler.ctx["smtc"] = FakeSmtc(raises=True)
         self.assertEqual(self.j("/api/now")[1], {"ok": True, "available": False})
+
+    def test_now_fills_in_the_album_for_the_notification(self):
+        amr.Handler.ctx["smtc"] = FakeSmtc(now={"title": "T", "artist": "A", "playing": True})
+        amr.Handler.ctx["player"].current = {"id": "7", "title": "T", "artist": "A", "album": "The Album", "art": "https://x/100x100bb.jpg"}
+        d = self.j("/api/now")[1]
+        self.assertEqual((d["album"], d["art"]), ("The Album", "https://x/100x100bb.jpg"))
 
 
 # ---- the real Smtc class against a fake winrt module
